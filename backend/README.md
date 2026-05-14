@@ -35,6 +35,12 @@ This backend now runs as an MVP baseline aligned with:
 
 On startup, schema is created automatically if missing.
 
+## Tests and performance
+
+- `npm test` runs the automated API/sync test suite via vitest + supertest.
+  - Tests require PostgreSQL; set `TEST_DATABASE_URL` to point at a dedicated test database (falls back to `DATABASE_URL`). Tests truncate all five tables between each test.
+- `npm run perf` runs a 30-second autocannon-based mixed workload against `POST /api/tasks/list/:listId` and `PATCH /api/tasks/:taskId` and prints aggregated latency/throughput; see `backend/perf/run-task-load.mjs`. Record results into `reference docs/perf_results.md`.
+
 ## API baseline routes
 
 - `POST /api/auth/register`
@@ -48,6 +54,7 @@ On startup, schema is created automatically if missing.
 - `POST /api/tasks/list/:listId`
 - `PATCH /api/tasks/:taskId`
 - `DELETE /api/tasks/:taskId`
+- `GET /api/sharing/lists/:listId/members`
 - `POST /api/sharing/lists/:listId/members`
 - `PATCH /api/sharing/lists/:listId/members/:userId`
 - `DELETE /api/sharing/lists/:listId/members/:userId`

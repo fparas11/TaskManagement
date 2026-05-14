@@ -510,6 +510,33 @@
       "name": "Sharing",
       "item": [
         {
+          "name": "GET /api/sharing/lists/:listId/members",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/sharing/lists/{{listId}}/members",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "sharing",
+                "lists",
+                "{{listId}}",
+                "members"
+              ]
+            },
+            "description": "Read membership of a list. Accessible to any list member (owner or collaborator)."
+          },
+          "response": []
+        },
+        {
           "name": "POST /api/sharing/lists/:listId/members",
           "request": {
             "method": "POST",

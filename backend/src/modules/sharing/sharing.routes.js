@@ -22,6 +22,41 @@ export function sharingRoutes({ config, pool, syncGateway }) {
 
   router.use(authenticateRequest(config));
 
+  router.get("/lists/:listId/members", async (req, res, next) => {
+    try {
+      const { listId } = req.params;
+      const access = await resolveListAccess(pool, { listId, userId: req.auth.userId });
+      if (!access.exists) {
+        throw new NotFoundError("List not found");
+      }
+      if (!access.role) {
+        throw new ForbiddenError("No list access");
+      }
+
+      const result = await pool.query(
+        `SELECT lm.user_id, u.email, u.display_name, lm.role, lm.granted_by, lm.created_at
+         FROM list_members lm
+         JOIN users u ON u.id = lm.user_id
+         WHERE lm.list_id = $1
+         ORDER BY lm.created_at ASC`,
+        [listId]
+      );
+
+      res.status(200).json({
+        members: result.rows.map((row) => ({
+          userId: row.user_id,
+          email: row.email,
+          displayName: row.display_name,
+          role: row.role,
+          grantedBy: row.granted_by,
+          createdAt: row.created_at
+        }))
+      });
+    } catch (error) {
+      return next(error);
+    }
+  });
+
   router.post("/lists/:listId/members", async (req, res, next) => {
     try {
       const { listId } = req.params;

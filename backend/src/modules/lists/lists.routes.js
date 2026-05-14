@@ -168,6 +168,31 @@ export function listRoutes({ config, pool, syncGateway }) {
       }
 
       await withTransaction(pool, async (client) => {
+        const currentList = await client.query(
+          `SELECT id, owner_id, name, visibility_type, version FROM lists WHERE id = $1`,
+          [listId]
+        );
+        const listSnapshot = currentList.rows[0];
+
+        await client.query(
+          `INSERT INTO change_logs
+           (id, list_id, actor_user_id, entity_type, entity_id, action, before_snapshot, server_version)
+           VALUES ($1, $2, $3, 'list', $4, 'delete', $5::jsonb, $6)`,
+          [
+            newId(),
+            listId,
+            req.auth.userId,
+            listId,
+            JSON.stringify({
+              id: listSnapshot.id,
+              ownerId: listSnapshot.owner_id,
+              name: listSnapshot.name,
+              visibilityType: listSnapshot.visibility_type,
+              version: listSnapshot.version
+            }),
+            listSnapshot.version
+          ]
+        );
         await client.query(`DELETE FROM lists WHERE id = $1`, [listId]);
       });
 

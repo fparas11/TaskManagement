@@ -128,55 +128,55 @@ The detailed model is defined in `data_model.md`, but the main domain concepts a
 ## Functional Requirements
 
 ### Authentication and Identity
-- The system shall allow a new user to register with validated credentials.
-- The system shall allow an existing user to log in.
-- The system shall identify the currently authenticated user.
-- The system shall deny access to protected resources for unauthenticated users.
+- [x] The system shall allow a new user to register with validated credentials.
+- [x] The system shall allow an existing user to log in.
+- [x] The system shall identify the currently authenticated user.
+- [x] The system shall deny access to protected resources for unauthenticated users.
 
 ### List Management
-- The system shall allow an authenticated user to create a private list.
-- The system shall allow an authorized user to edit or delete a list they own.
-- The system shall distinguish between private and shared lists.
+- [x] The system shall allow an authenticated user to create a private list.
+- [x] The system shall allow an authorized user to edit or delete a list they own.
+- [x] The system shall distinguish between private and shared lists.
 
 ### Task Management
-- The system shall allow authorized users to create tasks in a list.
-- The system shall allow authorized users to edit task properties.
-- The system shall allow authorized users to mark tasks as completed or not completed.
-- The system shall allow authorized users to delete tasks.
-- The system shall persist all accepted task and list changes.
+- [x] The system shall allow authorized users to create tasks in a list.
+- [x] The system shall allow authorized users to edit task properties.
+- [x] The system shall allow authorized users to mark tasks as completed or not completed.
+- [x] The system shall allow authorized users to delete tasks.
+- [x] The system shall persist all accepted task and list changes.
 
 ### Sharing and Access Control
-- The system shall allow a list owner to share a list with another user.
-- The system shall store user-to-list role assignments.
-- The system shall enforce role-based permissions on backend operations.
-- The system shall ensure that only authorized users can view or modify a shared list.
+- [x] The system shall allow a list owner to share a list with another user.
+- [x] The system shall store user-to-list role assignments.
+- [x] The system shall enforce role-based permissions on backend operations.
+- [x] The system shall ensure that only authorized users can view or modify a shared list.
 
 ### Real-Time Synchronization
-- The system shall propagate accepted changes to other connected clients in near real time.
-- The system shall synchronize changes between multiple devices of the same user when applicable.
+- [x] The system shall propagate accepted changes to other connected clients in near real time.
+- [x] The system shall synchronize changes between multiple devices of the same user when applicable.
 - The system shall restore current state after reconnect according to the backend state.
-- The system shall ensure that connected clients converge to the server-accepted state.
+- [x] The system shall ensure that connected clients converge to the server-accepted state.
 
 ### Conflict Handling
-- The system shall detect potentially conflicting concurrent modifications using versioning, timestamps, or equivalent concurrency metadata.
-- The system shall apply a documented conflict resolution policy.
+- [x] The system shall detect potentially conflicting concurrent modifications using versioning, timestamps, or equivalent concurrency metadata.
+- [x] The system shall apply a documented conflict resolution policy.
 - The system shall return or broadcast the accepted final state after conflict handling.
 
 ### Change History and Traceability
-- The system shall record a simplified history of important changes.
-- The system shall associate changes with user and time context where applicable.
-- The system shall provide a way to inspect list-related change history.
+- [x] The system shall record a simplified history of important changes.
+- [x] The system shall associate changes with user and time context where applicable.
+- [x] The system shall provide a way to inspect list-related change history.
 
 ### Validation and Error Handling
-- The system shall validate input data on the server side.
-- The system shall reject invalid, unauthorized, or stale requests in a predictable way.
-- The system shall provide responses that allow the client to recover gracefully from common failures.
+- [x] The system shall validate input data on the server side.
+- [x] The system shall reject invalid, unauthorized, or stale requests in a predictable way.
+- [x] The system shall provide responses that allow the client to recover gracefully from common failures.
 
 ### Technical Verification
-- The system shall support API-level tests for core functionality.
-- The system shall support tests for authorization rules.
-- The system shall support tests for synchronization scenarios.
-- The system shall support at least one basic load or performance verification scenario.
+- [x] The system shall support API-level tests for core functionality. (vitest+supertest suite under `backend/tests/`: `auth.test.js`, `lists.test.js`, `tasks.test.js`, `sharing.test.js`.)
+- [x] The system shall support tests for authorization rules. (Owner-only PATCH/DELETE 403 cases in `lists.test.js`; non-owner share 403 and outsider/404 cases in `sharing.test.js`; subscribe-list authorization in `sync.test.js`.)
+- [x] The system shall support tests for synchronization scenarios. (`sync.test.js`: socket auth rejection, list subscribe access, and `task.updated` event delivery after PATCH.)
+- [x] The system shall support at least one basic load or performance verification scenario. (`backend/perf/run-task-load.mjs` via `npm run perf`; results template at `reference docs/perf_results.md`.)
 
 ## Non-Functional Requirements
 

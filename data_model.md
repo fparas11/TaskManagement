@@ -179,7 +179,7 @@ Records append-only mutation history for traceability, conflict analysis, and th
 
 #### Key attributes (conceptual types)
 - `id` (`uuid`)
-- `list_id` (`uuid`, FK to `List.id`)
+- `list_id` (`uuid`, FK to `List.id`, **nullable**; see deletion rule below)
 - `actor_user_id` (`uuid`, FK to `User.id`)
 - `entity_type` (`enum`: `list`, `task`, `membership`)
 - `entity_id` (`uuid`)
@@ -193,7 +193,10 @@ Records append-only mutation history for traceability, conflict analysis, and th
 
 #### Constraints
 - `id` is primary key.
-- `list_id`, `actor_user_id`, `entity_type`, `entity_id`, `action`, `created_at` are required.
+- `actor_user_id`, `entity_type`, `entity_id`, `action`, `created_at` are required.
+- `list_id` is nullable so that audit entries for deleted lists are preserved.
+  - The FK to `List.id` uses `ON DELETE SET NULL` instead of `CASCADE`.
+  - Before a list is hard-deleted, a tombstone row (`entity_type = 'list'`, `action = 'delete'`, `entity_id = <list id>`, `before_snapshot` summarizing the list) is inserted in the same transaction. After the cascade-set-null this row identifies the deleted list via `entity_id`.
 - records are append-only (no updates/deletes in normal flow).
 - `before_snapshot` and `after_snapshot` can be partial summaries for MVP to control storage size.
 
@@ -277,6 +280,10 @@ MVP-compatible strategy:
 - Deletion behavior should be explicit:
   - if hard delete is used in MVP, dependent rows must follow safe FK strategy (`CASCADE` or restricted deletes with ordered cleanup),
   - if soft delete is introduced later, it must be explicitly documented as optional scope extension.
+- MVP list-deletion rule (preserve audit trail):
+  - `lists` is hard-deleted; `tasks` and `list_members` cascade away with it.
+  - `change_logs.list_id` is nullable and references `lists(id) ON DELETE SET NULL` so audit history is never erased by list deletion.
+  - Each list-delete operation writes a final `change_logs` tombstone row (`entity_type = 'list'`, `action = 'delete'`, with a `before_snapshot` summarizing the list) in the same transaction as the delete itself.
 
 ## 14. Suggested Database Normalization / Design Rationale
 - Model targets approximately 3NF for core entities:

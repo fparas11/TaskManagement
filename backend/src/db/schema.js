@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS tasks (
 
 CREATE TABLE IF NOT EXISTS change_logs (
   id TEXT PRIMARY KEY,
-  list_id TEXT NOT NULL REFERENCES lists(id) ON DELETE CASCADE,
+  list_id TEXT REFERENCES lists(id) ON DELETE SET NULL,
   actor_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
   entity_type TEXT NOT NULL CHECK (entity_type IN ('list', 'task', 'membership')),
   entity_id TEXT NOT NULL,
@@ -56,6 +56,13 @@ CREATE TABLE IF NOT EXISTS change_logs (
   conflict_flag BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Idempotent migration: relax change_logs.list_id so list deletion tombstones survive cascade.
+ALTER TABLE change_logs ALTER COLUMN list_id DROP NOT NULL;
+ALTER TABLE change_logs DROP CONSTRAINT IF EXISTS change_logs_list_id_fkey;
+ALTER TABLE change_logs
+  ADD CONSTRAINT change_logs_list_id_fkey
+  FOREIGN KEY (list_id) REFERENCES lists(id) ON DELETE SET NULL;
 
 CREATE INDEX IF NOT EXISTS idx_lists_owner_updated ON lists (owner_id, updated_at DESC);
 CREATE INDEX IF NOT EXISTS idx_tasks_list_position ON tasks (list_id, position);
