@@ -3,6 +3,7 @@ import { createHttpClient, ApiError } from "../api/httpClient.js";
 import { createSyncClient } from "../realtime/syncClient.js";
 import { createTaskStore } from "../features/tasks/taskStore.js";
 import { createListStore } from "../features/lists/listStore.js";
+import { createMembersStore } from "../features/sharing/membersStore.js";
 import { applyServerTaskEvent } from "../features/tasks/applyServerTaskEvent.js";
 import { applyServerListEvent } from "../features/lists/applyServerListEvent.js";
 import { renderLoginScreen } from "../ui/renderLoginScreen.js";
@@ -13,6 +14,7 @@ export function bootstrapApp({ container }) {
   const session = createSessionStore();
   const taskStore = createTaskStore();
   const listStore = createListStore();
+  const membersStore = createMembersStore();
   const api = createHttpClient(session, {
     onUnauthorized: () => {
       // Session token rejected by server; force a clean re-login.
@@ -62,6 +64,7 @@ export function bootstrapApp({ container }) {
           if (openListId === listId) {
             openListId = null;
             taskStore.clear();
+            membersStore.clear();
             renderLists();
           }
         },
@@ -70,6 +73,11 @@ export function bootstrapApp({ container }) {
           refreshLists().catch((error) => {
             console.warn("[app] failed to refresh lists after membership change", error);
           });
+          if (openListId) {
+            membersStore.load(api, openListId).catch((error) => {
+              console.warn("[app] failed to refresh members after membership change", error);
+            });
+          }
         }
       });
     },
@@ -94,6 +102,10 @@ export function bootstrapApp({ container }) {
     taskStore.setAll(result?.tasks || []);
   }
 
+  function loadMembers(listId) {
+    return membersStore.load(api, listId);
+  }
+
   async function handleReconnectSnapshot() {
     if (!session.isAuthenticated()) return;
     await refreshLists();
@@ -103,6 +115,7 @@ export function bootstrapApp({ container }) {
         // List no longer accessible to us; bounce back to lists view.
         openListId = null;
         taskStore.clear();
+        membersStore.clear();
         renderLists();
         return;
       }
@@ -111,6 +124,7 @@ export function bootstrapApp({ container }) {
         console.warn("[app] resubscribe failed after reconnect", ack?.message);
       }
       await refreshTasks(openListId);
+      await membersStore.load(api, openListId);
     }
   }
 
@@ -163,7 +177,9 @@ export function bootstrapApp({ container }) {
       onConnectionStateChange,
       onBack: () => closeOpenList(),
       onLogout: () => logout(),
-      refreshTasks: () => refreshTasks(list.id)
+      refreshTasks: () => refreshTasks(list.id),
+      membersStore,
+      loadMembers: () => loadMembers(list.id)
     });
   }
 
@@ -173,6 +189,7 @@ export function bootstrapApp({ container }) {
     }
     openListId = list.id;
     taskStore.clear();
+    membersStore.clear();
     renderDetail(list);
 
     try {
@@ -198,6 +215,7 @@ export function bootstrapApp({ container }) {
       sync.unsubscribeList(previous).catch(() => {});
     }
     taskStore.clear();
+    membersStore.clear();
     renderLists();
   }
 
@@ -223,6 +241,7 @@ export function bootstrapApp({ container }) {
     }
     sync.disconnect();
     taskStore.clear();
+    membersStore.clear();
     listStore.clear();
     session.clear();
     renderLogin();

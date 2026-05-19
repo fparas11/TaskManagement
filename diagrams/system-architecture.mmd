@@ -1,0 +1,40 @@
+%% System architecture — source for Mermaid Live Editor or VS Code Mermaid extension
+%% Project: task management system with client-server architecture,
+%% real-time synchronization, and security / access control
+
+flowchart TB
+    subgraph untrusted["Untrusted zone (browser)"]
+        direction LR
+        CA["Client A<br/><i>Web UI + local state</i><br/>Vanilla JS · Vite"]
+        CB["Client B<br/><i>Shared list session</i><br/>Vanilla JS · Vite"]
+    end
+
+    subgraph trusted["Trusted processing zone (server)"]
+        direction TB
+        BE["Backend application<br/>Node.js · Express 5"]
+        subgraph modules[" "]
+            direction LR
+            AUTH["Authentication<br/>JWT · bcrypt"]
+            AUTHZ["Authorization<br/>owner · collaborator"]
+            API["REST API<br/>Zod validation"]
+            SYNC["Sync engine<br/>Socket.IO rooms"]
+            CONF["Conflict policy<br/>reject-stale-write"]
+        end
+    end
+
+    subgraph persistence["Persistence zone"]
+        DB[("PostgreSQL<br/>User · List · Task<br/>ListMember · ChangeLog")]
+    end
+
+    CA <-->|"HTTPS REST<br/>JWT Bearer"| BE
+    CB <-->|"HTTPS REST<br/>JWT Bearer"| BE
+    CA <-->|"WebSocket / Socket.IO<br/>JWT handshake · list rooms"| SYNC
+    CB <-->|"WebSocket / Socket.IO<br/>list-scoped events"| SYNC
+
+    BE --> AUTH & AUTHZ & API & SYNC & CONF
+    BE -->|"SQL transactions"| DB
+
+    style untrusted fill:#E3F2FD,stroke:#1565C0
+    style trusted fill:#FFF8E1,stroke:#F57C00
+    style persistence fill:#E8F5E9,stroke:#2E7D32
+    style modules fill:none,stroke:none

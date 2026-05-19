@@ -1,6 +1,6 @@
-# Domain Model Notes (Scaffold)
+# Domain Model Notes
 
-This file maps architecture modules to canonical entities from `data_model.md`.
+Maps backend modules to entities in `data_model.md`.
 
 - `User`: handled by `auth`.
 - `List`: handled by `lists`.
@@ -11,5 +11,5 @@ This file maps architecture modules to canonical entities from `data_model.md`.
 Concurrency and sync notes:
 
 - Every mutable entity update must process a client-provided version marker.
-- Backend accepts/rejects mutation, persists canonical state, appends `ChangeLog`, then publishes sync event.
-- Clients must treat backend event/state as canonical.
+- Backend accepts/rejects mutation, persists state, appends `ChangeLog`, then publishes sync event.
+- Clients apply server responses and events as the source of truth.

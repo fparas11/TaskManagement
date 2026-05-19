@@ -1,17 +1,30 @@
-# Frontend Scaffold
+# Frontend
 
-This folder defines the initial frontend architecture for the thesis MVP.
+Vanilla JavaScript + Vite. Calls the REST API and applies Socket.IO events; the server is authoritative.
 
-## Scope of this scaffold
+## Screens
 
-- Establishes clear frontend boundaries: auth session, API client, sync client, feature state.
-- Treats backend state and server events as canonical (no frontend authority).
-- Leaves optional features (offline-first, advanced merges, notifications) out of baseline.
+- Login / register
+- Lists dashboard (create, rename, delete)
+- List detail (tasks, connection indicator)
+- Members panel (owner: share list, manage collaborators)
 
-## Core frontend responsibilities
+## Code map
 
-- Collect user input and call protected REST endpoints.
-- Hold authentication token/session in runtime state.
-- Subscribe to list-scoped real-time events after authentication.
-- Update local state from server-accepted responses/events.
-- Recover from conflicts by refreshing canonical backend state.
+| Path | Role |
+| --- | --- |
+| `src/app/bootstrapApp.js` | App shell, navigation, reconnect refresh |
+| `src/auth/sessionStore.js` | JWT in memory / localStorage |
+| `src/api/httpClient.js` | REST + 401 → logout |
+| `src/realtime/syncClient.js` | Socket.IO |
+| `src/features/` | List, task, member stores |
+| `src/ui/` | Screen renderers |
+
+## Run
+
+```bash
+npm install
+npm run start
+```
+
+`http://localhost:5173` — backend expected at `http://localhost:4000` (see root `README.md`).

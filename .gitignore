@@ -13,6 +13,7 @@ frontend/node_modules/
 dist/
 frontend/dist/
 coverage/
+prompts/
 
 # Logs
 *.log
