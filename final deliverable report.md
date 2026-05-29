@@ -193,7 +193,7 @@ The following figures are to be included in the final PDF version of the
 document: the login screen, the list dashboard, a task view with the
 connection-status indicator, the members panel and a two-browser
 demonstration of a conflict.
-
+```
 $ npm test
 
 > thesis-task-system-backend@0.1.0 test
@@ -211,7 +211,9 @@ $ npm test
    Start at  16:00:55
    Duration  32.17s (transform 251ms, setup 0ms, collect 2.50s, tests 29.18s, environment 0ms, prepare 199ms
 
+```
 
+```
 $ npm run perf
 
 > thesis-task-system-backend@0.1.0 perf
@@ -249,7 +251,7 @@ Non-2xx (server-rejected) responses: 4199
 Errors (transport): 0
 Observed 409 VERSION_CONFLICT count: 4199
 StatusCode distribution: {"200":{"count":1},"201":{"count":4209},"409":{"count":4199}}
-
+```
 
 The accompanying documentation in the repository comprises
 `requirements.md`, `architecture.md`, `data_model.md`, `use_cases.md`
@@ -293,25 +295,34 @@ figures are reported in `reference docs/perf_results.md`.
 [1]  R. T. Fielding, *Architectural Styles and the Design of Network-based
      Software Architectures*, Ph.D. dissertation, University of California,
      Irvine, 2000.
+     
 [2]  M. Jones, J. Bradley and N. Sakimura, *JSON Web Token (JWT)*,
      RFC 7519, IETF, May 2015. [Online]. Available:
      https://www.rfc-editor.org/rfc/rfc7519
+     
 [3]  OWASP Foundation, *Password Storage Cheat Sheet*, 2024. [Online].
      Available: https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html
      [Accessed: 29 May 2026].
+     
 [4]  The PostgreSQL Global Development Group, *PostgreSQL 16
      Documentation*, 2024. [Online]. Available:
      https://www.postgresql.org/docs/16/
+     
 [5]  Socket.IO contributors, *Socket.IO Documentation — Rooms and
      Authentication*, 2024. [Online]. Available:
      https://socket.io/docs/v4/
+     
 [6]  M. Kleppmann, *Designing Data-Intensive Applications*. Sebastopol,
      CA: O'Reilly Media, 2017.
+     
 [7]  OpenJS Foundation, *Node.js Documentation*, 2024. [Online].
      Available: https://nodejs.org/docs/
+     
 [8]  *Express 5.x API Reference*, 2024. [Online]. Available:
      https://expressjs.com/en/5x/api.html
+     
 [9]  *Vitest Documentation*, 2024. [Online]. Available: https://vitest.dev/
+
 [10] *SuperTest — HTTP assertions made easy*, 2024. [Online]. Available:
      https://github.com/ladjs/supertest
 
