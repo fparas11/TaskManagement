@@ -123,13 +123,6 @@ Repository docs: `requirements.md`, `architecture.md`, `data_model.md`, `use_cas
 
 The prototype runs locally end to end. Auth, sharing, sync, conflicts, and logging behave as designed and are backed by tests. The topic (distributed state + security) is visible in the code, not only in diagrams.
 
-### What is missing or thin
-
-- No history screen in the UI (API only).
-- No refresh tokens; sessions expire after 15 minutes.
-- Single server, no production deployment demo.
-- No offline mode or notifications (left as optional scope).
-
 ### Possible next steps
 
 1. History timeline in the frontend.  
