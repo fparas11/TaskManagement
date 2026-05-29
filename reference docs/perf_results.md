@@ -40,7 +40,7 @@ The scenario is driven by `backend/perf/run-task-load.mjs` (autocannon-based) an
 
 ## Interpretation
 
-- The 3 534 `409 VERSION_CONFLICT` responses are not failures — they are direct evidence that the optimistic-concurrency policy described in `architecture.md` §7.4 is engaged under contention. Roughly half of the `PATCH` attempts in this mixed workload were stale by the time they reached the server, and every one of them was deterministically rejected by `ensureVersionMatch` in `backend/src/modules/tasks/task.service.js`.
+- The 3 534 `409 VERSION_CONFLICT` responses are not failures — they are direct evidence that the optimistic-concurrency policy described in `architecture.md` §7.4 is engaged under contention. The autocannon workload alternates `POST` and `PATCH`, so the status mix `{200: 7, 201: 3 544, 409: 3 534}` means about half of *all* requests are 409 because nearly every `PATCH` (≈99.8 %, 3 534 / 3 541) was stale by the time it reached the server, and every one of them was deterministically rejected by `ensureVersionMatch` in `backend/src/modules/tasks/task.service.js`.
 - Throughput (~236 req/s sustained on a single Node process against local PostgreSQL) and p95 ≈ 86 ms are well within "thesis prototype baseline" expectations; p99 (108 ms) and p95 are within the same order of magnitude as p50 (38 ms), so latency is not pathologically tail-heavy.
 - `Non-2xx` excluding 409s is `0`, so no validation/auth regressions surfaced under load.
 - `409 VERSION_CONFLICT` counts are expected and prove the optimistic concurrency policy under contention; they are not failures.

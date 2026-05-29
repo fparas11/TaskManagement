@@ -29,12 +29,6 @@ Node.js backend, PostgreSQL, Socket.IO, and a vanilla JavaScript (Vite) web clie
 
 ### Backend
 
-```bash
-cd backend
-cp .env.example .env   # set JWT_SECRET
-docker compose up -d
-npm install
-npm run start
 ```
 
 Listens on `http://localhost:4000`. Schema is created on startup.
